@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import { describe, it } from 'node:test'
 
 import { createWorker } from '../src/index.ts'
+import { USER_AGENT } from '../src/version.ts'
 
 const RULES = 'https://rules.example.test/FAKE.txt'
 const FILE = [
@@ -54,7 +55,7 @@ describe('cloudflare', () => {
     const ctx = context()
     const get = (path: string, ip = '192.0.2.1') => worker.fetch(new Request(`https://shop.example.test${path}`, { headers: { 'cf-connecting-ip': ip } }), env, ctx)
 
-    assert.equal(await (await get('/_redirhub/check')).text(), 'token=TOKEN etag=r1')
+    assert.equal(await (await get('/_redirhub/check')).text(), `token=TOKEN etag=r1 client=${USER_AGENT}`)
     assert.equal((await get('/old')).headers.get('location'), 'https://shop.example.test/new')
     assert.equal((await get('/exists')).status, 200)
     const gone = await get('/gone/page')
