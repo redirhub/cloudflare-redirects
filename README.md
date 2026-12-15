@@ -32,7 +32,7 @@ To put this in front of a site on Cloudflare:
 3. In `wrangler.toml`: a route `<hostname>/*` on the zone, the rules address as a plain `[vars]`
    value, and the integration key as a secret (`wrangler secret put ACME_INTEGRATION_KEY`). Names
    come from the RedirHub dashboard.
-4. Check: `GET https://<hostname>/_redirhub/check` answers `token=… etag=…`, and a rule's path
+4. Check: `GET https://<hostname>/_redirhub/check` answers `token=… etag=… client=…`, and a rule's path
    redirects with its status. Then press **Check now** in the dashboard.
 
 Do not reimplement the rules format: this package passes the specification's golden sample.
@@ -146,8 +146,8 @@ Only **GET and HEAD** on a **hostname listed** in the rules are answered; everyt
 the origin unchanged.
 
 1. **Check path** (`/_redirhub/check`): `200`, `text/plain`, `Cache-Control: no-store`, body
-   `token=<check token> etag=<ETag of the rules in use>`. It proves the hostname is yours and
-   tells RedirHub which rules you serve.
+   `token=<check token> etag=<ETag of the rules in use> client=cloudflare-redirects/<version>`. It proves the
+   hostname is yours and tells RedirHub which rules you serve, and with which client.
 2. **Exact rules** redirect (or show their frame page) before the origin, even when the page exists.
 3. Otherwise the origin answers. Only when it answers **404** and the hostname has a **catch-all
    rule** (`{host}/*`), the 404 is discarded and the Worker redirects instead; a working page is
